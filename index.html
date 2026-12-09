@@ -1,45 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Seu Tempo - Previsão do Tempo</title>
   <link rel="icon" href="download.gif">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <div class="texto">
-        <h1>Seu Tempo: Previsão Personalizada 🌧️</h1>
-       
-        <p>O "Seu Tempo" é uma aplicação web que fornece informações atualizadas sobre o clima de qualquer cidade. Com base em dados confiáveis, oferece detalhes precisos sobre temperatura e condições meteorológicas.
+<body data-clima="padrao">
+  <main class="app">
+    <h1 class="marca">Seu Tempo</h1>
 
-            Os usuários podem buscar uma cidade específica e receber instantaneamente os detalhes climáticos. A interface simples utiliza ícones e emojis para representar as condições climáticas, tornando a experiência mais agradável e informativa.
-            
-            Uma função marcante é a personalização da aparência conforme o clima atual, tornando-a visualmente atraente e fácil de usar.
-            
-            Em suma, o "Seu Tempo" é uma ferramenta prática para planejar atividades ao ar livre, viagens ou simplesmente acompanhar as mudanças climáticas.
-            
-            </p>
-    </div>
-  <div class="container">
-    <h1 id="tempo">Previsão do Tempo</h1>
-    <div class="search-container">
-      <input type="text" id="cityInput" placeholder="Digite o nome da cidade">
-      <button id="searchButton">Buscar</button>
-    </div>
-    <div id="weather"></div>
-  </div>
+    <form class="busca" id="searchForm" role="search">
+      <label class="sr-only" for="cityInput">Nome da cidade</label>
+      <input type="text" id="cityInput" placeholder="Digite o nome da cidade" autocomplete="off">
+      <button type="submit" id="searchButton">Buscar</button>
+    </form>
 
-  <div class="footer">
+    <section class="cartao" id="weather" aria-live="polite">
+      <p class="vazio">Digite uma cidade para ver o tempo agora.</p>
+    </section>
+
+    <section class="sobre">
+      <p>O "Seu Tempo" mostra a temperatura e as condições do clima de qualquer cidade, com dados atualizados. O fundo muda conforme o tempo lá fora, e dá para planejar o passeio, a viagem ou só saber se precisa de guarda-chuva.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">
     <a href="https://fellipe.vercel.app/" id="fellipe">Fellipe</a>
-    <a href="https://www.linkedin.com/in/fellipe-ribeiro-551097295/">
-      <img src="linkedin.png" alt="LinkedIn" id="imagem">
-    </a>
-    <a href="https://www.instagram.com/fellipermartins/">
-      <img src="istagram.png" alt="Instagram" id="imagem1">
-    </a>
-  </div>
-  
+    <div class="redes">
+      <a href="https://www.linkedin.com/in/fellipe-ribeiro-551097295/" aria-label="LinkedIn">
+        <img src="linkedin.png" alt="LinkedIn" id="imagem">
+      </a>
+      <a href="https://www.instagram.com/fellipermartins/" aria-label="Instagram">
+        <img src="istagram.png" alt="Instagram" id="imagem1">
+      </a>
+    </div>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
