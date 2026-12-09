@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   // IMPORTANTE: gere uma chave nova no OpenWeatherMap e cole aqui.
   // Evite publicar a chave em repositório público.
-  const API_KEY = 'COLOQUE_SUA_CHAVE_AQUI';
+  const API_KEY = '72175e911f70b5793a1eae6a4f7f8f3b';
 
   const form = document.getElementById('searchForm');
   const input = document.getElementById('cityInput');
