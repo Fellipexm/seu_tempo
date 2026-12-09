@@ -1,85 +1,120 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const apiKey = '72175e911f70b5793a1eae6a4f7f8f3b';
-    const searchButton = document.getElementById('searchButton');
-  
-    // Mapeamento de códigos de condição climática para descrições mais amigáveis e emojis correspondentes
-    const weatherConditions = {
-      'clear': {
-        description: 'Céu limpo',
-        emoji: '☀️',
-        backgroundColor: 'yellow',
-        textColor: 'black'
-      },
-      'clouds': {
-        description: 'Nublado',
-        emoji: '☁️',
-        backgroundColor: 'gray',
-        textColor: 'white'
-      },
-      'rain': {
-        description: 'Chuva',
-        emoji: '🌧️',
-        backgroundColor: 'blue',
-        textColor: 'white'
-      },
-      'thunderstorm': {
-        description: 'Tempestade',
-        emoji: '⛈️',
-        backgroundColor: 'blue',
-        textColor: 'white'
-      },
-      'drizzle': {
-        description: 'Chuvisco',
-        emoji: '🌦️',
-        backgroundColor: 'blue',
-        textColor: 'white'
-      },
-      'snow': {
-        description: 'Neve',
-        emoji: '❄️',
-        backgroundColor: 'white',
-        textColor: 'black'
-      },
-      'mist': {
-        description: 'Neblina',
-        emoji: '🌫️',
-        backgroundColor: 'lightgray',
-        textColor: 'black'
+document.addEventListener('DOMContentLoaded', function () {
+  // IMPORTANTE: gere uma chave nova no OpenWeatherMap e cole aqui.
+  // Evite publicar a chave em repositório público.
+  const API_KEY = 'COLOQUE_SUA_CHAVE_AQUI';
+
+  const form = document.getElementById('searchForm');
+  const input = document.getElementById('cityInput');
+  const button = document.getElementById('searchButton');
+  const weatherDiv = document.getElementById('weather');
+
+  const weatherConditions = {
+    clear:        { emoji: '☀️', noite: '🌙' },
+    clouds:       { emoji: '☁️' },
+    rain:         { emoji: '🌧️' },
+    drizzle:      { emoji: '🌦️', tema: 'rain' },
+    thunderstorm: { emoji: '⛈️' },
+    snow:         { emoji: '❄️' },
+    mist:         { emoji: '🌫️' },
+    fog:          { emoji: '🌫️', tema: 'mist' },
+    haze:         { emoji: '🌫️', tema: 'mist' },
+    smoke:        { emoji: '🌫️', tema: 'mist' }
+  };
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function mostrarMensagem(classe, texto) {
+    weatherDiv.replaceChildren(el('p', classe, texto));
+  }
+
+  function detalhe(rotulo, valor) {
+    const wrap = el('div');
+    wrap.append(el('dt', null, rotulo), el('dd', null, valor));
+    return wrap;
+  }
+
+  function renderizar(data) {
+    const principal = data.weather[0].main.toLowerCase();
+    const info = weatherConditions[principal] || { emoji: '🌡️' };
+    const noite = data.weather[0].icon.endsWith('n');
+
+    document.body.dataset.clima = info.tema || (weatherConditions[principal] ? principal : 'padrao');
+    if (noite) document.body.setAttribute('data-noite', '');
+    else document.body.removeAttribute('data-noite');
+
+    const emoji = noite && info.noite ? info.noite : info.emoji;
+
+    const resultado = el('div', 'resultado');
+
+    const topo = el('div', 'topo');
+    const local = el('div');
+    local.append(el('h2', 'cidade', data.name), el('p', 'pais', data.sys.country));
+    topo.append(local, el('span', 'emoji', emoji));
+
+    const temp = el('p', 'temp', String(Math.round(data.main.temp)));
+    temp.append(el('small', null, '°C'));
+
+    const condicao = el('p', 'condicao', data.weather[0].description);
+
+    const detalhes = el('dl', 'detalhes');
+    detalhes.append(
+      detalhe('Sensação', Math.round(data.main.feels_like) + '°C'),
+      detalhe('Umidade', data.main.humidity + '%'),
+      detalhe('Vento', Math.round(data.wind.speed * 3.6) + ' km/h')
+    );
+
+    resultado.append(topo, temp, condicao, detalhes);
+    weatherDiv.replaceChildren(resultado);
+  }
+
+  async function buscar(cidade) {
+    button.disabled = true;
+    mostrarMensagem('carregando', 'Buscando o tempo...');
+    try {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cidade)}&appid=${API_KEY}&units=metric&lang=pt_br`;
+      const response = await fetch(url);
+      if (response.status === 404) {
+        mostrarMensagem('erro', 'Não encontramos essa cidade. Confira o nome e tente de novo.');
+        return;
       }
-      // Adicione outras condições climáticas conforme necessário
-    };
-  
-    searchButton.addEventListener('click', function() {
-      const cityInput = document.getElementById('cityInput').value.trim(); // Remova espaços em branco antes e depois do texto
-      if (cityInput) {
-        fetch(`https://api.openweathermap.org/data/2.5/weather?q=${cityInput}&appid=${apiKey}&units=metric`)
-          .then(response => {
-            if (!response.ok) {
-              throw new Error('Erro na solicitação à API.');
-            }
-            return response.json();
-          })
-          .then(data => {
-            console.log('Dados recebidos:', data);
-            if (data.cod === 200) {
-              const temperature = data.main.temp;
-              const conditionCode = data.weather[0].main.toLowerCase();
-              const condition = weatherConditions[conditionCode] || { description: 'Desconhecido', emoji: '', backgroundColor: 'white', textColor: 'black' };
-              const weatherDiv = document.getElementById('weather');
-              weatherDiv.innerHTML = `Temperatura: ${temperature}°C, Condição: ${condition.emoji} ${condition.description}`;
-              document.body.style.backgroundColor = condition.backgroundColor;
-              document.body.style.color = condition.textColor;
-            } else {
-              throw new Error('Cidade não encontrada ou problema na resposta da API.');
-            }
-          })
-          .catch(error => {
-            console.error('Erro ao obter dados meteorológicos:', error);
-            const weatherDiv = document.getElementById('weather');
-            weatherDiv.innerHTML = 'Erro ao obter dados meteorológicos';
-          });
-      } else {
-        alert('Por favor, insira o nome da cidade.');
+      if (response.status === 401) {
+        mostrarMensagem('erro', 'Chave da API inválida. Confira a API_KEY no script.js.');
+        return;
       }
-    });
+      if (!response.ok) throw new Error('Erro na solicitação à API.');
+      const data = await response.json();
+      renderizar(data);
+      try { localStorage.setItem('ultimaCidade', cidade); } catch (e) {}
+    } catch (error) {
+      console.error('Erro ao obter dados meteorológicos:', error);
+      mostrarMensagem('erro', 'Não deu para buscar o tempo agora. Verifique sua conexão e tente de novo.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const cidade = input.value.trim();
+    if (!cidade) {
+      mostrarMensagem('erro', 'Digite o nome de uma cidade para buscar.');
+      input.focus();
+      return;
+    }
+    buscar(cidade);
+  });
+
+  // Reabre a última cidade pesquisada
+  try {
+    const ultima = localStorage.getItem('ultimaCidade');
+    if (ultima && API_KEY !== 'COLOQUE_SUA_CHAVE_AQUI') {
+      input.value = ultima;
+      buscar(ultima);
+    }
+  } catch (e) {}
 });
