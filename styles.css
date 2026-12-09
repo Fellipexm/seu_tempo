@@ -1,136 +1,163 @@
+@property --c1 { syntax: '<color>'; inherits: true; initial-value: #3a4a6b; }
+@property --c2 { syntax: '<color>'; inherits: true; initial-value: #7a8fb8; }
+
+:root {
+  --texto: #fff;
+  --vidro: rgba(255, 255, 255, 0.14);
+  --borda: rgba(255, 255, 255, 0.28);
+}
+
+/* Cada clima define as duas cores do céu */
+body[data-clima="padrao"]       { --c1: #3a4a6b; --c2: #7a8fb8; }
+body[data-clima="clear"]        { --c1: #1e78e0; --c2: #8fd8f7; }
+body[data-clima="clear"][data-noite] { --c1: #0b1026; --c2: #34447a; }
+body[data-clima="clouds"]       { --c1: #55657a; --c2: #aab8c7; }
+body[data-clima="rain"]         { --c1: #1f2f47; --c2: #55708f; }
+body[data-clima="thunderstorm"] { --c1: #17142b; --c2: #54487a; }
+body[data-clima="snow"]         { --c1: #6c8cad; --c2: #c3d6e8; }
+body[data-clima="mist"]         { --c1: #6f7b88; --c2: #b9c0c8; }
+
+* { box-sizing: border-box; }
+
 body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f4f4;
   margin: 0;
-  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+  color: var(--texto);
+  background: linear-gradient(165deg, var(--c1), var(--c2)) fixed;
+  transition: --c1 0.9s ease, --c2 0.9s ease;
 }
 
-.container {
-  max-width: 600px;
-  margin: 50px auto;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-h1 {
-  font-family: 'Courier New', Courier, monospace;
-  text-align: center;
+.app {
+  width: 100%;
+  max-width: 460px;
+  padding: 48px 20px 24px;
+  flex: 1;
 }
 
-#tempo {
-  color: black;
-  font-family: 'Courier New', Courier, monospace;
-  text-align: center;
+.marca {
+  margin: 0 0 24px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  opacity: 0.9;
 }
 
-.texto {
-  padding: 30px;
-  text-align: justify;
-}
-
-.texto p {
-  margin-bottom: 30px;
+/* Busca */
+.busca {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  background: var(--vidro);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 #cityInput {
-  background-color: whitesmoke;
-  border-radius: 30px;
-  height: 30px;
-  width: calc(100% - 120px);
-  padding: 5px 15px;
-  border: none;
-  margin-right: 10px;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 18px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
 }
-
-.search-container {
-  text-align: center;
-  margin-bottom: 20px;
-}
+#cityInput::placeholder { color: rgba(255, 255, 255, 0.7); }
 
 #searchButton {
-  background-color: #4CAF50; /* Verde */
-  color: white;
-  border: none;
-  border-radius: 30px;
-  padding: 10px 30px;
+  padding: 12px 24px;
+  font: inherit;
+  font-weight: 600;
+  color: #12202f;
+  background: #fff;
+  border: 0;
+  border-radius: 999px;
   cursor: pointer;
-  display: inline-block; /* Para alinhar o botão horizontalmente */
+  transition: transform 0.15s ease;
 }
+#searchButton:hover { transform: scale(1.04); }
+#searchButton:disabled { opacity: 0.6; cursor: progress; }
 
-#searchButton:hover {
-  background-color: blueviolet;
-}
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-#weather {
-  background-color: lightgreen;
-  border-radius: 30px;
-  text-align: center;
+/* Cartão do tempo */
+.cartao {
   margin-top: 20px;
-  padding: 10px;
-  font-size: 24px;
-  font-weight: bold;
+  padding: 28px 28px 24px;
+  background: var(--vidro);
+  border: 1px solid var(--borda);
+  border-radius: 28px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-/* Estilos adicionais para o fundo da página */
-.sunny {
-  background-color: #ffd700; /* Amarelo */
+.vazio, .erro, .carregando { margin: 0; text-align: center; padding: 24px 0; }
+.erro { font-weight: 600; }
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.cidade { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.pais { margin: 2px 0 0; opacity: 0.8; font-size: 0.95rem; }
+.emoji { font-size: 3.5rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25)); }
+
+.temp {
+  margin: 12px 0 0;
+  font-size: clamp(5.5rem, 24vw, 8.5rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.temp small { font-size: 0.4em; font-weight: 300; vertical-align: top; letter-spacing: 0; }
+
+.condicao { margin: 4px 0 20px; font-size: 1.25rem; text-transform: capitalize; }
+
+.detalhes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--borda);
+}
+.detalhes div { text-align: left; }
+.detalhes dt { font-size: 0.8rem; opacity: 0.8; }
+.detalhes dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 600; }
+
+/* Entrada do resultado: o único movimento da página */
+.cartao .resultado { animation: entra 0.5s ease both; }
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
+
+.sobre { margin-top: 28px; padding: 0 6px; font-size: 0.95rem; line-height: 1.6; opacity: 0.85; }
+.sobre p { margin: 0; max-width: 62ch; }
+
+/* Rodapé */
+.rodape { padding: 20px; text-align: center; font-size: 14px; }
+.rodape a { color: inherit; }
+#fellipe { display: block; margin-bottom: 14px; }
+.redes { display: flex; justify-content: center; gap: 18px; }
+#imagem, #imagem1 { width: 32px; height: 32px; display: block; transition: transform 0.15s ease; }
+#imagem:hover, #imagem1:hover { transform: scale(1.1); }
+
+@media (max-width: 480px) {
+  .app { padding-top: 32px; }
+  .cartao { padding: 22px 20px 20px; }
 }
 
-.cloudy {
-  background-color: #808080; /* Cinza */
-}
-
-.rainy {
-  background-color: #4169e1; /* Azul */
-}
-
-.footer {
-  text-align: center;
-  margin-top: 50px; /* Espaçamento do topo */
-  padding: 20px; /* Espaçamento interno */
-  font-size: 14px; /* Tamanho do texto */
-}
-
-#imagem, #imagem1 {
-  width: 40px;
-  cursor: pointer;
-  margin: 0 10px; /* Espaçamento entre os ícones */
-}
-
-#fellipe {
-  display: block;
-  margin-bottom: 20px; /* Espaçamento abaixo do link */
-}
-
-
-@media (max-width: 768px) { /* Aplique estilos específicos para telas menores, como tablets e telefones */
-  .container {
-    max-width: 90%;
-  }
-
-  .texto {
-    padding: 10px;
-  }
-
-  .texto p {
-    margin-bottom: 10px;
-  }
-
-  #cityInput {
-    width: calc(100% - 100px);
-  }
-
-  #searchButton {
-    padding: 8px 25px;
-  }
-
-  #imagem, #imagem1 {
-    width: 30px; /* Reduz o tamanho dos ícones em telas menores */
-  }
-
-  #fellipe {
-    font-size: 12px; /* Reduz o tamanho da fonte em telas menores */
-  }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
